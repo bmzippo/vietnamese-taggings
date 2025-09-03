@@ -1,0 +1,59 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: vietnamese-ecommerce-tagging
+
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+
+# AI Services Configuration
+ai:
+  openai:
+    api-key: ${OPENAI_API_KEY:your-openai-api-key}
+    model: gpt-4o
+    max-tokens: 1000
+    temperature: 0.3
+
+  claude:
+    api-key: ${CLAUDE_API_KEY:your-claude-api-key}
+    model: claude-3-5-sonnet-20241022
+    max-tokens: 1000
+
+  phobert:
+    model-path: ${PHOBERT_MODEL_PATH:/Users/1-tiennv-m/1MG/AIModel/phobert-base/pytorch_model.bin}
+    tokenizer-path: ${PHOBERT_TOKENIZER_PATH:/Users/1-tiennv-m/1MG/AIModel/phobert-base}
+
+  vncorenlp:
+    model-path: ${VNCORENLP_MODEL_PATH:/Users/1-tiennv-m/1MG/AIModel/vncorenlp/VnCoreNLP-1.1.1.jar}
+
+# Caching Configuration
+cache:
+  ttl:
+    tags: 3600  # 1 hour
+    embeddings: 86400  # 24 hours
+
+logging:
+  level:
+    com.bmzippo.tagging: DEBUG
+    ai.djl: WARN

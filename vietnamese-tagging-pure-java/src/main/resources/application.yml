@@ -1,0 +1,112 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: vietnamese-tagging-pure-java
+  profiles:
+    active: development
+
+# AI Model Configuration - Pure Java
+ai:
+  models:
+    phobert:
+      # ONNX model path (convert PyTorch model to ONNX)
+      onnx-path: "/opt/aimodels/phobert-base/model.onnx"
+      vocab-path: "/opt/aimodels/phobert-base/vocab.txt"
+      max-length: 256
+      
+    corenlp:
+      language: "vi"
+      # Stanford CoreNLP will use built-in Vietnamese models
+      
+  processing:
+    timeout-seconds: 30
+    max-threads: 4
+    enable-parallel: true
+
+# Database Configuration (H2 for caching)
+spring:
+  datasource:
+    url: jdbc:h2:mem:tagging-cache
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# Caching Configuration
+spring:
+  cache:
+    caffeine:
+      spec: maximumSize=1000,expireAfterAccess=1h
+    cache-names:
+      - taggingCache
+
+# Logging Configuration
+logging:
+  level:
+    com.omc.llm.tagging: INFO
+    org.springframework: WARN
+    edu.stanford.nlp: WARN
+    ai.onnxruntime: WARN
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# Management Endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Application Info
+info:
+  app:
+    name: "Vietnamese Tagging Service - Pure Java"
+    description: "AI-powered Vietnamese product tagging using ONNX Runtime and Stanford CoreNLP"
+    version: "1.0-SNAPSHOT"
+    java-version: "@java.version@"
+
+---
+# Production Profile
+spring:
+  config:
+    activate:
+      on-profile: production
+      
+  datasource:
+    url: jdbc:h2:file:/opt/vietnamese-tagging-pure-java/data/cache
+    
+logging:
+  level:
+    root: WARN
+    com.omc.llm.tagging: INFO
+  file:
+    name: /opt/vietnamese-tagging-pure-java/logs/app.log
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+ai:
+  models:
+    phobert:
+      onnx-path: "/opt/aimodels/phobert-base/model.onnx"
+      vocab-path: "/opt/aimodels/phobert-base/vocab.txt"
+      
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
